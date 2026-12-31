@@ -12,22 +12,32 @@ import com.zara.assistant.voice.VoiceSessionManager
  */
 class ZaraForegroundService : Service() {
 
-    private lateinit var voiceSession: VoiceSessionManager
+    private var voiceSession: VoiceSessionManager? = null
     private val CHANNEL_ID = "zara_foreground"
     private val NOTIF_ID = 1001
 
     override fun onCreate() {
         super.onCreate()
+
         createNotificationChannel()
         startForeground(NOTIF_ID, buildNotification())
-        voiceSession = VoiceSessionManager(this)
-        voiceSession.start()
+
+        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.RECORD_AUDIO
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            voiceSession = VoiceSessionManager(this)
+            voiceSession?.start()
+        } else {
+            stopSelf()
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
 
     override fun onDestroy() {
-        voiceSession.stop()
+        voiceSession?.stop()
         super.onDestroy()
     }
 

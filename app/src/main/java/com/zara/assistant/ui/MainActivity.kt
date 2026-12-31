@@ -108,9 +108,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val missing = PermissionManager.missing(this)
-        if (missing.isNotEmpty()) permLauncher.launch(missing)
-        startForegroundService(Intent(this, ZaraForegroundService::class.java))
+
+        if (PermissionManager.has(
+                this,
+                android.Manifest.permission.RECORD_AUDIO
+            )
+        ) {
+            startZaraService()
+        } else {
+            permLauncher.launch(PermissionManager.missing(this))
+        }
+
         setContent {
             ZaraTheme {
                 ZaraScreen(
@@ -120,6 +128,24 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    private val permLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (PermissionManager.has(
+                this,
+                android.Manifest.permission.RECORD_AUDIO
+            )
+        ) {
+            startZaraService()
+        }
+    }
+
+    private fun startZaraService() {
+        startForegroundService(
+            Intent(this, ZaraForegroundService::class.java)
+        )
     }
 }
 
