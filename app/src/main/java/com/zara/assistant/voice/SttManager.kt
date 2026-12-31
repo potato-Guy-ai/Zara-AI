@@ -98,7 +98,7 @@ class SttManager(private val context: Context) {
             cb?.invoke(text)
         }
         override fun onError(error: Int) {
-            ZaraLogger.e("STT error: $error")
+            ZaraLogger.e("STT error: $error (${errorName(error)})")
             val cb = onResult
             stop()
             cb?.invoke("")
@@ -107,8 +107,13 @@ class SttManager(private val context: Context) {
             val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
             onPartial?.invoke(partial)
         }
-        override fun onReadyForSpeech(params: Bundle?) {}
-        override fun onBeginningOfSpeech() {}
+        override fun onReadyForSpeech(params: Bundle?) {
+            ZaraLogger.d("STT ready for speech")
+        }
+
+        override fun onBeginningOfSpeech() {
+            ZaraLogger.d("STT detected user speech")
+        }
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray?) {}
         override fun onEndOfSpeech() {}
