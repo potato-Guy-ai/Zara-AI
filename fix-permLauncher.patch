@@ -1,0 +1,37 @@
+diff --git a/app/src/main/java/com/zara/assistant/ui/MainActivity.kt b/app/src/main/java/com/zara/assistant/ui/MainActivity.kt
+index d985668..47ed0b5 100644
+--- a/app/src/main/java/com/zara/assistant/ui/MainActivity.kt
++++ b/app/src/main/java/com/zara/assistant/ui/MainActivity.kt
+@@ -44,7 +44,12 @@ class MainActivity : ComponentActivity() {
+ 
+     private val permLauncher = registerForActivityResult(
+         ActivityResultContracts.RequestMultiplePermissions()
+-    ) { vm.onPermissionsResult() }
++    ) {
++        vm.onPermissionsResult()
++        if (PermissionManager.has(this, android.Manifest.permission.RECORD_AUDIO)) {
++            startZaraService()
++        }
++    }
+ 
+     /**
+      * SAF vault picker: lets the user select their real Obsidian vault folder.
+@@ -130,18 +135,6 @@ class MainActivity : ComponentActivity() {
+         }
+     }
+ 
+-    private val permLauncher = registerForActivityResult(
+-        ActivityResultContracts.RequestMultiplePermissions()
+-    ) { results ->
+-        if (PermissionManager.has(
+-                this,
+-                android.Manifest.permission.RECORD_AUDIO
+-            )
+-        ) {
+-            startZaraService()
+-        }
+-    }
+-
+     private fun startZaraService() {
+         startForegroundService(
+             Intent(this, ZaraForegroundService::class.java)
