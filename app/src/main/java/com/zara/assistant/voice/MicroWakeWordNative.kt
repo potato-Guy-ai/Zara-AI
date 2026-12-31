@@ -51,6 +51,7 @@ class MicroWakeWordNative(
     }
 
     private companion object {
+
         private val libraryLoaded: Unit by lazy {
             System.loadLibrary("microwakeword")
         }
@@ -58,7 +59,9 @@ class MicroWakeWordNative(
         private fun ensureLibraryLoaded() {
             libraryLoaded
         }
-
+        @JvmStatic
+        private external fun nativeReset(handle: Long)
+        
         @JvmStatic
         private external fun nativeCreate(
             modelBuffer: ByteBuffer,
