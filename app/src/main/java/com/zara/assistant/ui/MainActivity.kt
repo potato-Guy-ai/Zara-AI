@@ -44,7 +44,12 @@ class MainActivity : ComponentActivity() {
 
     private val permLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { vm.onPermissionsResult() }
+    ) {
+        vm.onPermissionsResult()
+        if (PermissionManager.has(this, android.Manifest.permission.RECORD_AUDIO)) {
+            startZaraService()
+        }
+    }
 
     /**
      * SAF vault picker: lets the user select their real Obsidian vault folder.
@@ -127,18 +132,6 @@ class MainActivity : ComponentActivity() {
                     onPickKnowledge = { knowledgeTreeLauncher.launch(null) }
                 )
             }
-        }
-    }
-
-    private val permLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        if (PermissionManager.has(
-                this,
-                android.Manifest.permission.RECORD_AUDIO
-            )
-        ) {
-            startZaraService()
         }
     }
 
